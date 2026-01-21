@@ -1,0 +1,252 @@
+//
+//  ViewController3ImagesLook.swift
+//  Diplom Work 2 Image
+//
+//  Created by Apple on 14.01.26.
+//
+
+import UIKit
+import SnapKit
+
+class ViewController3ImagesLook: UIViewController {
+    
+    var index = 0
+    var userArray = [String]()
+    var array: [UIImage?] = []
+    let saver = SaveLoadManager()
+    var recognizerLeft = UISwipeGestureRecognizer()
+    var recognizerRight = UISwipeGestureRecognizer()
+    var viewGhost = UIImageView()
+    var directionForSwipes = Int()
+    
+    private let generalView: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForNavigationGeneral: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForButtonBack: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForFavoriteImage: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForExit: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForBigFoto: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let viewForLabelDescription: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let descriptionLabel: UITextField = {
+        let field = UITextField()
+        return field
+    }()
+    
+    private let imageViewFirst: UIImageView = {
+        let image = UIImageView()
+        image.contentMode = .scaleAspectFit
+        return image
+    }()
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        start()
+    }
+    
+    func start(){
+        allViewsAdded()
+        allConstraintsAdded()
+        loadDataArray()
+        imageShow()
+        swipeLeft()
+        swipeRight()
+    }
+    
+    func allViewsAdded() {
+        view.addSubview(generalView)
+        generalView.addSubview(viewForNavigationGeneral)
+        viewForNavigationGeneral.addSubview(viewForButtonBack)
+        viewForNavigationGeneral.addSubview(viewForFavoriteImage)
+        viewForNavigationGeneral.addSubview(viewForExit)
+        generalView.addSubview(viewForBigFoto)
+        view.addSubview(imageViewFirst)
+        generalView.addSubview(viewForLabelDescription)
+        viewForLabelDescription.addSubview(descriptionLabel)
+        view.isUserInteractionEnabled = true
+        generalView.isUserInteractionEnabled = true
+        viewForBigFoto.isUserInteractionEnabled = true
+        imageViewFirst.isUserInteractionEnabled = true
+    }
+    
+    func allConstraintsAdded(){
+        generalView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        viewForBigFoto.snp.makeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.centerY.equalToSuperview()
+            make.height.equalTo(viewForBigFoto.snp.width).multipliedBy(1.35)
+        }
+        
+        viewForNavigationGeneral.snp.makeConstraints { make in
+            make.left.right.top.equalToSuperview()
+            make.bottom.equalTo(viewForBigFoto.snp.top)
+        }
+        viewForLabelDescription.snp.makeConstraints { make in
+            make.left.right.bottom.equalToSuperview()
+            make.top.equalTo(viewForBigFoto.snp.bottom)
+        }
+        
+        descriptionLabel.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+        
+        imageViewFirst.snp.makeConstraints { make in
+            make.left.right.top.bottom.equalTo(viewForBigFoto)
+        }
+    }
+    
+    func imageShow(){
+        imageViewFirst.image = array[index]
+    }
+    
+    //try to copy and run
+    func loadDataArray(){
+        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
+        userArray = data
+        for i in userArray {
+            guard let someImage = saver.loadImage(name: i) else {return}
+            array.append(someImage)
+        }
+    }
+    
+    func swipeLeft(){
+        recognizerLeft = UISwipeGestureRecognizer(target: self, action: #selector(swipeLeftDirection))
+        recognizerLeft.direction = .left
+        view.addGestureRecognizer(recognizerLeft)
+    }
+    
+    func swipeRight(){
+        recognizerRight = UISwipeGestureRecognizer(target: self, action: #selector(swipeRightDirection))
+        recognizerRight.direction = .right
+        view.addGestureRecognizer(recognizerRight)
+    }
+    
+    @objc func swipeLeftDirection(){
+        directionForSwipes = 0
+        ghostViewAdded()
+        ghostViewLeft()
+        if index < array.count-1 {
+            index += 1
+        } else {
+            index = 0
+        }
+        imageViewFirst.image = array[index]
+    }
+    
+    @objc func swipeRightDirection(){
+        directionForSwipes = 1
+        ghostViewAdded()
+        ghostViewRight()
+        if index > 0 {
+            index -= 1
+        } else {
+            index = array.count-1
+        }
+        imageViewFirst.image = array[index]
+    }
+    
+    func ghostViewAdded(){
+        view.addSubview(viewGhost)
+        viewGhost.image = imageViewFirst.image
+        viewGhost.contentMode = .scaleAspectFit
+        viewGhost.snp.makeConstraints { make in
+            make.left.equalTo(viewForBigFoto.snp.left)
+            make.top.equalTo(viewForBigFoto.snp.top)
+            make.width.equalTo(viewForBigFoto.snp.width)
+            make.height.equalTo(viewForBigFoto.snp.height)
+        }
+        if directionForSwipes == 0 {
+            imageViewFirst.snp.remakeConstraints { make in
+                make.left.equalTo(viewForBigFoto.snp.right).offset(30)
+                make.top.equalTo(viewForBigFoto.snp.top)
+                make.width.equalTo(viewForBigFoto.snp.width)
+                make.height.equalTo(viewForBigFoto.snp.height)
+            }
+        } else {
+            imageViewFirst.snp.remakeConstraints { make in
+                make.right.equalTo(viewForBigFoto.snp.left).offset(-30)
+                make.top.equalTo(viewForBigFoto.snp.top)
+                make.width.equalTo(viewForBigFoto.snp.width)
+                make.height.equalTo(viewForBigFoto.snp.height)
+            }
+        }
+        self.view.layoutIfNeeded()
+    }
+    
+    func ghostViewLeft(){
+        viewGhost.snp.remakeConstraints { make in
+            make.right.equalTo(viewForBigFoto.snp.left)
+            make.top.equalTo(viewForBigFoto.snp.top)
+            make.width.equalTo(viewForBigFoto.snp.width)
+            make.height.equalTo(viewForBigFoto.snp.height)
+        }
+        
+        imageViewFirst.snp.remakeConstraints { make in
+            make.left.equalTo(viewForBigFoto.snp.left)
+            make.top.equalTo(viewForBigFoto.snp.top)
+            make.width.equalTo(viewForBigFoto.snp.width)
+            make.height.equalTo(viewForBigFoto.snp.height)
+        }
+        
+        
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        } completion: { _ in
+            self.viewGhost.removeFromSuperview()
+        }
+    }
+    
+    func ghostViewRight(){
+        viewGhost.snp.remakeConstraints { make in
+            make.left.equalTo(viewForBigFoto.snp.right)
+            make.top.equalTo(viewForBigFoto.snp.top)
+            make.width.equalTo(viewForBigFoto.snp.width)
+            make.height.equalTo(viewForBigFoto.snp.height)
+        }
+        
+        imageViewFirst.snp.remakeConstraints { make in
+            make.left.equalTo(viewForBigFoto.snp.left)
+            make.top.equalTo(viewForBigFoto.snp.top)
+            make.width.equalTo(viewForBigFoto.snp.width)
+            make.height.equalTo(viewForBigFoto.snp.height)
+        }
+        
+        
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        } completion: { _ in
+            self.viewGhost.removeFromSuperview()
+        }
+    }
+    
+}
