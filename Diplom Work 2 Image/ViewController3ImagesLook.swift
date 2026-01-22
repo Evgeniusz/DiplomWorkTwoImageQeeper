@@ -20,6 +20,9 @@ class ViewController3ImagesLook: UIViewController {
     var viewGhost = UIImageView()
     var directionForSwipes = Int()
     let standartInset: CGFloat = 16
+    var arrayMetaData = [metaData]()
+    var tapRecognizer = UITapGestureRecognizer()
+    var keyBoardHeight: CGFloat = 0
     
     private let generalView: UIView = {
         let view = UIView()
@@ -103,6 +106,10 @@ class ViewController3ImagesLook: UIViewController {
         swipeRight()
         buttonLikeAction()
         butonBackAction()
+        checkConditionsMetaData(index)
+        descriptionLabel.delegate = self
+        tapRecognizerFunc()
+        tryToWorkWithNotifications()
     }
     
     func allViewsAdded() {
@@ -177,6 +184,47 @@ class ViewController3ImagesLook: UIViewController {
         }
     }
     
+    func moveScreenWhenWriting(){
+        generalView.snp.remakeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.height.equalToSuperview()
+            make.bottom.equalToSuperview().inset(keyBoardHeight)
+        }
+        
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        }
+    }
+    
+    func moveScreenWhenEditingStop(){
+        generalView.snp.remakeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.height.equalToSuperview()
+            make.bottom.equalToSuperview()
+        }
+        
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        }
+    }
+    
+    func tryToWorkWithNotifications(){
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
+    }
+    
+    @objc func keyboardWillShow(_ notification: Notification){
+        if let keyBoardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+            keyBoardHeight = keyBoardFrame.height
+            moveScreenWhenWriting()
+        }
+    }
+    
+    @objc func keyboardWillHide(_ notificator: Notification) {
+        keyBoardHeight = 0
+        moveScreenWhenEditingStop()
+    }
+    
     func imageShow(){
         imageViewFirst.image = array[index]
     }
@@ -186,9 +234,11 @@ class ViewController3ImagesLook: UIViewController {
             if self.buttonLike.imageView?.accessibilityIdentifier == "heartEmpty" {
                 self.buttonLike.setImage(.heartFull, for: .normal)
                 self.buttonLike.imageView?.accessibilityIdentifier = "heartFull"
+                self.addLike(self.index)
             } else {
                 self.buttonLike.setImage(.heartEmpty, for: .normal)
                 self.buttonLike.imageView?.accessibilityIdentifier = "heartEmpty"
+                self.addDisslike(self.index)
             }
         }
         buttonLike.addAction(action, for: .touchUpInside)
@@ -203,14 +253,20 @@ class ViewController3ImagesLook: UIViewController {
     
     //try to copy and run
     func loadDataArray(){
-        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
-        userArray = data
-        for i in userArray {
-            guard let someImage = saver.loadImage(name: i) else {return}
-            array.append(someImage)
+//        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
+//        userArray = data
+//        for i in userArray {
+//            guard let someImage = saver.loadImage(name: i) else {return}
+//            array.append(someImage)
+//        }
+        guard let data = saver.loadMetaData() else {return}
+        arrayMetaData = data
+        for i in arrayMetaData{
+            guard let imageS = saver.loadImage(name: i.image) else {return}
+            array.append(imageS)
         }
     }
-    
+    //MARK: SwipeRecognizer
     func swipeLeft(){
         recognizerLeft = UISwipeGestureRecognizer(target: self, action: #selector(swipeLeftDirection))
         recognizerLeft.direction = .left
@@ -233,6 +289,7 @@ class ViewController3ImagesLook: UIViewController {
             index = 0
         }
         imageViewFirst.image = array[index]
+        checkConditionsMetaData(index)
     }
     
     @objc func swipeRightDirection(){
@@ -245,8 +302,20 @@ class ViewController3ImagesLook: UIViewController {
             index = array.count-1
         }
         imageViewFirst.image = array[index]
+        checkConditionsMetaData(index)
     }
     
+    // MARK: Tap recognizer
+    func tapRecognizerFunc(){
+        tapRecognizer = UITapGestureRecognizer(target: self, action: #selector(tapFunc))
+        view.addGestureRecognizer(tapRecognizer)
+    }
+    
+    @objc func tapFunc(){
+        descriptionLabel.endEditing(true)
+    }
+    
+    //MARK: View appear functions by swipe
     func ghostViewAdded(){
         view.addSubview(viewGhost)
         viewGhost.image = imageViewFirst.image
@@ -320,5 +389,62 @@ class ViewController3ImagesLook: UIViewController {
             self.viewGhost.removeFromSuperview()
         }
     }
+    // MARK: work with MetaData
+    func addTextToMetaData(_ index: Int){
+        guard let newText = descriptionLabel.text else { return }
+        arrayMetaData[index].text = newText
+        saver.saveMetaData(arrayMetaData)
+    }
     
+    func addLike(_ index: Int) {
+        arrayMetaData[index].like = true
+        saver.saveMetaData(arrayMetaData)
+    }
+    
+    func addDisslike(_ index: Int) {
+        arrayMetaData[index].like = false
+        saver.saveMetaData(arrayMetaData)
+    }
+    
+    func checkConditionsMetaData(_ index: Int){
+        if arrayMetaData[index].text.isEmpty == false {
+            descriptionLabel.text = arrayMetaData[index].text
+        } else {
+            descriptionLabel.text = ""
+        }
+        
+        if arrayMetaData[index].like == true {
+            buttonLike.setImage(.heartFull, for: .normal)
+            buttonLike.imageView?.accessibilityIdentifier = "heartFull"
+        } else {
+            buttonLike.setImage(.heartEmpty, for: .normal)
+            buttonLike.imageView?.accessibilityIdentifier = "heartEmpty"
+        }
+    }
+    
+}
+
+extension ViewController3ImagesLook: UITextFieldDelegate {
+    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+        return true
+    }
+    
+    func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
+        descriptionLabel.endEditing(true)
+        guard let enteredText = descriptionLabel.text else {
+            return true
+        }
+        addTextToMetaData(index)
+        return true
+    }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        descriptionLabel.endEditing(true)
+        guard let enteredText = descriptionLabel.text else {
+            return true
+        }
+        addTextToMetaData(index)
+        
+        return true
+    }
 }

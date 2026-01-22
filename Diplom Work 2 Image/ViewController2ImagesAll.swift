@@ -82,11 +82,19 @@ class ViewController2ImagesAll: UIViewController {
     
     
     func loadDataArray(){
-        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
-        userArray = data
-        for i in userArray {
-            guard let someImage = saver.loadImage(name: i) else {return}
-            array.append(someImage)
+        //here two
+//        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
+//        userArray = data
+        //
+        guard let data = saver.loadMetaData() else {return}
+        arrayMetaData = data
+//        for i in userArray {
+//            guard let someImage = saver.loadImage(name: i) else {return}
+//            array.append(someImage)
+//        }
+        for i in arrayMetaData{
+            guard let imageS = saver.loadImage(name: i.image) else {return}
+            array.append(imageS)
         }
     }
     
@@ -243,13 +251,16 @@ extension ViewController2ImagesAll: UIImagePickerControllerDelegate, UINavigatio
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]){
         guard let image = info[UIImagePickerController.InfoKey.originalImage] as? UIImage else {return}
         guard let imageSave = saver.saveImage(image: image) else {return}
-        userArray.append(imageSave)
-        saver.saveArrayImagesNames(array: userArray)
+        //here i think is unnecessary
+//        userArray.append(imageSave)
+//        saver.saveArrayImagesNames(array: userArray)
+        //
         array.append(image)
         collectionView.reloadData()
         //tryToAddMetaData
         let newMetaData = metaData(image: imageSave, text: "", like: false)
         arrayMetaData.append(newMetaData)
+        saver.saveMetaData(arrayMetaData)
         picker .dismiss(animated: true)
     }
     
