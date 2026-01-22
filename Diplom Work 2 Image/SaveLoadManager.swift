@@ -10,6 +10,7 @@ enum Keys: String {
     case password
     case array
     case arrayMeta
+    case condition
 }
 
 final class SaveLoadManager {
@@ -51,10 +52,20 @@ final class SaveLoadManager {
     }
     //array metaData
     func saveMetaData(_ array: [metaData]){
-        UserDefaults.standard.set(encodable: array, for: Keys.arrayMeta.rawValue)
+        defaults.set(encodable: array, for: Keys.arrayMeta.rawValue)
     }
     
     func loadMetaData() -> [metaData]?{
-        UserDefaults.standard.get(decodableType: [metaData].self, for: Keys.arrayMeta.rawValue)
+        defaults.get(decodableType: [metaData].self, for: Keys.arrayMeta.rawValue)
+    }
+    
+    //save condition classic or teacher technical task
+    
+    func saveConditionApp(_ condition: String){
+        defaults.set(condition, forKey: Keys.condition.rawValue)
+    }
+    
+    func loadConditionApp(for key: Keys) -> String? {
+        defaults.string(forKey: key.rawValue)
     }
 }

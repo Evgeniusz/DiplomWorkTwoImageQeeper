@@ -13,8 +13,8 @@ class ViewController2ImagesAll: UIViewController {
     let saver = SaveLoadManager()
     var array = [UIImage(named: "add")]
     var userArray = [String]()
-    var buttonState = 0
     var arrayMetaData = [metaData]()
+    var condition = "technicalTask"
     
     private let generalView: UIView = {
         let view = UIView()
@@ -96,6 +96,9 @@ class ViewController2ImagesAll: UIViewController {
             guard let imageS = saver.loadImage(name: i.image) else {return}
             array.append(imageS)
         }
+        // check condition load
+        guard let conditionLoad = saver.loadConditionApp(for: Keys.condition) else {return}
+        condition = conditionLoad
     }
     
     private func configureView(){
@@ -145,15 +148,22 @@ class ViewController2ImagesAll: UIViewController {
     }
     
     private func addImageButtonAction(){
-        let action = UIAction{_ in
-            self.imagePickerAction()
-        }
+            let action = UIAction{_ in
+                if self.condition == "classic" {
+                    self.imagePickerAction()
+                } else {
+                    let controller = ViewController3ImageAddTS()
+                    self.navigationController?.pushViewController(controller, animated: true)
+                }
+            }
+       
         buttonAdd.addAction(action, for: .touchUpInside)
     }
     
     private func modeGeneralAction() {
         let action = UIAction {_ in
-            self.buttonState = 0
+            self.condition = "technicalTask"
+            self.saver.saveConditionApp(self.condition)
             self.checkState()
         }
         buttonGeneralMode.addAction(action, for: .touchUpInside)
@@ -161,7 +171,8 @@ class ViewController2ImagesAll: UIViewController {
     
     private func modeClassicAction(){
         let action = UIAction {_ in
-            self.buttonState = 1
+            self.condition = "classic"
+            self.saver.saveConditionApp(self.condition)
             self.checkState()
         }
         buttonClassicMode.addAction(action, for: .touchUpInside)
@@ -195,7 +206,7 @@ class ViewController2ImagesAll: UIViewController {
     }
     
     func checkState(){
-        if buttonState == 0 {
+        if condition == "technicalTask"  {
             buttonClassicMode.setTitleColor(.lightGray, for: .normal)
             buttonGeneralMode.setTitleColor(.black, for: .normal)
         } else {
@@ -241,9 +252,15 @@ extension ViewController2ImagesAll: UICollectionViewDelegate, UICollectionViewDa
     }
     
     func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath){
-        let controller = ViewController3ImagesLook()
-        controller.index = indexPath.item-1
-        navigationController?.pushViewController(controller, animated: true)
+        if condition == "classic" {
+            let controller = ViewController3ImagesLook()
+            controller.index = indexPath.item-1
+            navigationController?.pushViewController(controller, animated: true)
+        } else {
+            let controller = ViewController4ImagesFavorite()
+            controller.index = indexPath.item-1
+            navigationController?.pushViewController(controller, animated: true)
+        }
     }
 }
 
