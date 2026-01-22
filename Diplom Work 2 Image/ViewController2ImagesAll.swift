@@ -13,6 +13,38 @@ class ViewController2ImagesAll: UIViewController {
     let saver = SaveLoadManager()
     var array = [UIImage(named: "add")]
     var userArray = [String]()
+    var buttonState = 0
+    var arrayMetaData = [metaData]()
+    
+    private let generalView: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let topView: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let buttonClassicMode: UIButton = {
+        let button = UIButton()
+        button.setTitle("Classic", for: .normal)
+        button.setTitleColor(.lightGray, for: .normal)
+        button.contentVerticalAlignment = .bottom
+        button.contentHorizontalAlignment = .left
+        button.titleLabel?.font = .systemFont(ofSize: 13)
+        return button
+    }()
+    
+    private let buttonGeneralMode: UIButton = {
+        let button = UIButton()
+        button.setTitle("General", for: .normal)
+        button.setTitleColor(.black, for: .normal)
+        button.contentVerticalAlignment = .bottom
+        button.contentHorizontalAlignment = .right
+        button.titleLabel?.font = .systemFont(ofSize: 13)
+        return button
+    }()
     
     lazy var collectionView : UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -33,17 +65,21 @@ class ViewController2ImagesAll: UIViewController {
     }()
     
     let standartOffset: CGFloat = 16
-    let bigStandartOffset: CGFloat = 60
+    let bigStandartOffset: CGFloat = 75
     
     
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         loadDataArray()
+        print(userArray)
+        print(array.description)
         configureView()
         addImageButtonAction()
-        
+        modeClassicAction()
+        modeGeneralAction()
     }
+    
     
     func loadDataArray(){
         guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
@@ -55,13 +91,49 @@ class ViewController2ImagesAll: UIViewController {
     }
     
     private func configureView(){
-        view.addSubview(collectionView)
-        collectionView.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(standartOffset)
-            make.top.equalToSuperview().offset(bigStandartOffset)
-            make.right.bottom.equalToSuperview().inset(standartOffset)
-        }
+        addSubviews()
+        allConstraints()
         collectionView.isUserInteractionEnabled = true
+        checkState()
+    }
+    
+    private func addSubviews(){
+        view.addSubview(generalView)
+        generalView.addSubview(topView)
+        topView.addSubview(buttonGeneralMode)
+        topView.addSubview(buttonClassicMode)
+        view.addSubview(collectionView)
+    }
+    
+    private func allConstraints(){
+        generalView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        topView.snp.makeConstraints { make in
+            make.top.left.right.equalToSuperview()
+            make.height.equalTo(bigStandartOffset)
+        }
+        
+        collectionView.snp.makeConstraints { make in
+            make.left.equalTo(generalView.snp.left).offset(standartOffset)
+            make.top.equalTo(topView.snp.bottom)
+            make.right.bottom.equalTo(generalView).inset(standartOffset)
+        }
+        
+        buttonClassicMode.snp.makeConstraints { make in
+            make.bottom.equalToSuperview()
+            make.left.equalTo(topView.snp.centerX).offset(5)
+            make.width.equalTo(topView.snp.width).dividedBy(4)
+            make.height.equalTo(topView.snp.height).dividedBy(2)
+        }
+        
+        buttonGeneralMode.snp.makeConstraints { make in
+            make.bottom.equalToSuperview()
+            make.right.equalTo(topView.snp.centerX).inset(5)
+            make.width.equalTo(topView.snp.width).dividedBy(4)
+            make.height.equalTo(topView.snp.height).dividedBy(2)
+        }
     }
     
     private func addImageButtonAction(){
@@ -69,6 +141,22 @@ class ViewController2ImagesAll: UIViewController {
             self.imagePickerAction()
         }
         buttonAdd.addAction(action, for: .touchUpInside)
+    }
+    
+    private func modeGeneralAction() {
+        let action = UIAction {_ in
+            self.buttonState = 0
+            self.checkState()
+        }
+        buttonGeneralMode.addAction(action, for: .touchUpInside)
+    }
+    
+    private func modeClassicAction(){
+        let action = UIAction {_ in
+            self.buttonState = 1
+            self.checkState()
+        }
+        buttonClassicMode.addAction(action, for: .touchUpInside)
     }
     
     private func imagePicker(_ source: UIImagePickerController.SourceType) {
@@ -96,6 +184,16 @@ class ViewController2ImagesAll: UIViewController {
         action.addAction(cancel)
         
         present(action, animated: true)
+    }
+    
+    func checkState(){
+        if buttonState == 0 {
+            buttonClassicMode.setTitleColor(.lightGray, for: .normal)
+            buttonGeneralMode.setTitleColor(.black, for: .normal)
+        } else {
+            buttonClassicMode.setTitleColor(.black, for: .normal)
+            buttonGeneralMode.setTitleColor(.lightGray, for: .normal)
+        }
     }
 }
 
@@ -149,7 +247,9 @@ extension ViewController2ImagesAll: UIImagePickerControllerDelegate, UINavigatio
         saver.saveArrayImagesNames(array: userArray)
         array.append(image)
         collectionView.reloadData()
-        
+        //tryToAddMetaData
+        let newMetaData = metaData(image: imageSave, text: "", like: false)
+        arrayMetaData.append(newMetaData)
         picker .dismiss(animated: true)
     }
     

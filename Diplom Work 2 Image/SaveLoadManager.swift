@@ -9,11 +9,12 @@ import UIKit
 enum Keys: String {
     case password
     case array
+    case arrayMeta
 }
 
 final class SaveLoadManager {
     private let defaults = UserDefaults.standard
-    
+    //password
     func save(_ text: String){
         defaults.set(text, forKey: Keys.password.rawValue)
     }
@@ -21,7 +22,7 @@ final class SaveLoadManager {
     func load(for key: Keys) -> String? {
         return defaults.string(forKey: key.rawValue)
     }
-    
+    // array UUID
     func saveArrayImagesNames(array: [String]){
         defaults.set(array, forKey: Keys.array.rawValue)
     }
@@ -29,7 +30,7 @@ final class SaveLoadManager {
     func loadArrayImagesNames(for key: Keys) -> [String]? {
         return defaults.stringArray(forKey: key.rawValue)
     }
-    
+    // array ImageObjects
     func saveImage(image: UIImage) -> String? {
         guard let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {return nil}
         let name = UUID().uuidString
@@ -47,5 +48,13 @@ final class SaveLoadManager {
         let fileUrl = directory.appendingPathComponent(name)
         
         return UIImage(contentsOfFile: fileUrl.path)
+    }
+    //array metaData
+    func saveMetaData(_ array: [metaData]){
+        UserDefaults.standard.set(encodable: array, for: Keys.arrayMeta.rawValue)
+    }
+    
+    func loadMetaData() -> [metaData]?{
+        UserDefaults.standard.get(decodableType: [metaData].self, for: Keys.arrayMeta.rawValue)
     }
 }

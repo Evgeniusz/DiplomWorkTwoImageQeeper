@@ -8,6 +8,7 @@
 import UIKit
 import SnapKit
 
+
 class ViewController3ImagesLook: UIViewController {
     
     var index = 0
@@ -18,6 +19,7 @@ class ViewController3ImagesLook: UIViewController {
     var recognizerRight = UISwipeGestureRecognizer()
     var viewGhost = UIImageView()
     var directionForSwipes = Int()
+    let standartInset: CGFloat = 16
     
     private let generalView: UIView = {
         let view = UIView()
@@ -56,6 +58,9 @@ class ViewController3ImagesLook: UIViewController {
     
     private let descriptionLabel: UITextField = {
         let field = UITextField()
+        field.placeholder = "add description"
+        field.textAlignment = .center
+        field.borderStyle = .line
         return field
     }()
     
@@ -63,6 +68,24 @@ class ViewController3ImagesLook: UIViewController {
         let image = UIImageView()
         image.contentMode = .scaleAspectFit
         return image
+    }()
+    
+    private let buttonBack: UIButton = {
+        let button = UIButton()
+        button.setTitle("< Back", for: .normal)
+        button.setTitleColor(.black, for: .normal)
+        button.contentHorizontalAlignment = .left
+        button.contentVerticalAlignment = .bottom
+        return button
+    }()
+    
+    private let buttonLike: UIButton = {
+        let button = UIButton()
+        button.setImage(.heartEmpty, for: .normal)
+        button.contentHorizontalAlignment = .right
+        button.contentVerticalAlignment = .bottom
+        button.imageView?.accessibilityIdentifier = "heartEmpty"
+        return button
     }()
     
     override func viewDidLoad() {
@@ -78,6 +101,8 @@ class ViewController3ImagesLook: UIViewController {
         imageShow()
         swipeLeft()
         swipeRight()
+        buttonLikeAction()
+        butonBackAction()
     }
     
     func allViewsAdded() {
@@ -94,6 +119,8 @@ class ViewController3ImagesLook: UIViewController {
         generalView.isUserInteractionEnabled = true
         viewForBigFoto.isUserInteractionEnabled = true
         imageViewFirst.isUserInteractionEnabled = true
+        view.addSubview(buttonBack)
+        view.addSubview(buttonLike)
     }
     
     func allConstraintsAdded(){
@@ -117,16 +144,61 @@ class ViewController3ImagesLook: UIViewController {
         }
         
         descriptionLabel.snp.makeConstraints { make in
-            make.center.equalToSuperview()
+            make.centerX.equalToSuperview()
+            make.top.equalToSuperview().offset(standartInset)
+            make.width.equalToSuperview().dividedBy(1.3)
         }
         
         imageViewFirst.snp.makeConstraints { make in
             make.left.right.top.bottom.equalTo(viewForBigFoto)
         }
+        
+        viewForButtonBack.snp.makeConstraints { make in
+            make.left.top.bottom.equalToSuperview()
+        }
+        viewForFavoriteImage.snp.makeConstraints { make in
+            make.right.top.bottom.equalToSuperview()
+            make.left.equalTo(viewForButtonBack.snp.right)
+            make.width.equalTo(viewForButtonBack.snp.width)
+        }
+        
+        buttonBack.snp.makeConstraints { make in
+            make.bottom.equalTo(viewForButtonBack.snp.bottom).inset(standartInset)
+            make.left.equalTo(viewForButtonBack.snp.left).offset(standartInset)
+            make.width.equalTo(viewForButtonBack.snp.width).dividedBy(3)
+            make.height.equalTo(buttonBack.snp.width).dividedBy(2)
+        }
+        
+        buttonLike.snp.makeConstraints { make in
+            make.bottom.equalTo(viewForFavoriteImage.snp.bottom).inset(standartInset)
+            make.right.equalTo(viewForFavoriteImage.snp.right).inset(standartInset)
+            make.height.equalTo(buttonBack.snp.height)
+            make.width.equalTo(buttonBack.snp.height)
+        }
     }
     
     func imageShow(){
         imageViewFirst.image = array[index]
+    }
+    
+    func buttonLikeAction() {
+        let action = UIAction {_ in
+            if self.buttonLike.imageView?.accessibilityIdentifier == "heartEmpty" {
+                self.buttonLike.setImage(.heartFull, for: .normal)
+                self.buttonLike.imageView?.accessibilityIdentifier = "heartFull"
+            } else {
+                self.buttonLike.setImage(.heartEmpty, for: .normal)
+                self.buttonLike.imageView?.accessibilityIdentifier = "heartEmpty"
+            }
+        }
+        buttonLike.addAction(action, for: .touchUpInside)
+    }
+    
+    func butonBackAction(){
+        let action = UIAction {_ in
+            self.navigationController?.pushViewController(ViewController2ImagesAll(), animated: true)
+        }
+        buttonBack.addAction(action, for: .touchUpInside)
     }
     
     //try to copy and run
