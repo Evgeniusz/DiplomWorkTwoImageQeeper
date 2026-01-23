@@ -212,12 +212,7 @@ class ViewController4ImagesFavorite: UIViewController {
     
     //try to copy and run
     func loadDataArray(){
-//        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
-//        userArray = data
-//        for i in userArray {
-//            guard let someImage = saver.loadImage(name: i) else {return}
-//            array.append(someImage)
-//        }
+
         guard let data = saver.loadMetaData() else {return}
         arrayMetaData = data
         for i in arrayMetaData{
@@ -278,21 +273,7 @@ class ViewController4ImagesFavorite: UIViewController {
             make.centerY.equalToSuperview()
             make.height.equalTo(imageViewFirst.snp.width)
         }
-        if directionForSwipes == 0 {
-            imageViewFirst.snp.remakeConstraints { make in
-                make.left.equalTo(viewForBigFoto.snp.right)
-                make.top.equalTo(viewGhost.snp.top)
-                make.width.equalTo(viewGhost.snp.width)
-                make.height.equalTo(viewGhost.snp.height)
-            }
-        } else {
-            imageViewFirst.snp.remakeConstraints { make in
-                make.right.equalTo(viewForBigFoto.snp.left).offset(-30)
-                make.top.equalTo(viewGhost.snp.top)
-                make.width.equalTo(viewGhost.snp.width)
-                make.height.equalTo(viewGhost.snp.height)
-            }
-        }
+
         self.view.layoutIfNeeded()
     }
     
@@ -303,14 +284,6 @@ class ViewController4ImagesFavorite: UIViewController {
             make.width.equalTo(imageViewFirst.snp.width)
             make.height.equalTo(imageViewFirst.snp.height)
         }
-        
-        imageViewFirst.snp.remakeConstraints { make in
-            make.left.equalToSuperview().offset(standartInset)
-            make.right.equalToSuperview().inset(standartInset)
-            make.centerY.equalToSuperview()
-            make.height.equalTo(imageViewFirst.snp.width)
-        }
-        
         
         UIView.animate(withDuration: 0.3) {
             self.view.layoutIfNeeded()
@@ -325,13 +298,6 @@ class ViewController4ImagesFavorite: UIViewController {
             make.top.equalTo(imageViewFirst.snp.top)
             make.width.equalTo(imageViewFirst.snp.width)
             make.height.equalTo(imageViewFirst.snp.height)
-        }
-        
-        imageViewFirst.snp.remakeConstraints { make in
-            make.left.equalToSuperview().offset(standartInset)
-            make.right.equalToSuperview().inset(standartInset)
-            make.centerY.equalToSuperview()
-            make.height.equalTo(imageViewFirst.snp.width)
         }
         
         
