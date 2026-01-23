@@ -80,6 +80,10 @@ class ViewController2ImagesAll: UIViewController {
         modeGeneralAction()
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
     
     func loadDataArray(){
         //here two

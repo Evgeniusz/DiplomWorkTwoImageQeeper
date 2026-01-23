@@ -102,6 +102,10 @@ class ViewController3ImageAddTS: UIViewController {
         start()
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
     func start(){
         checkButtonAdd()
         allViewsAdded()
@@ -164,9 +168,9 @@ class ViewController3ImageAddTS: UIViewController {
         }
         
         imageViewFirst.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(standartInset)
-            make.right.equalToSuperview().inset(standartInset)
-            make.centerY.equalToSuperview()
+            make.left.equalTo(generalView.snp.left).offset(standartInset)
+            make.right.equalTo(generalView.snp.right).inset(standartInset)
+            make.centerY.equalTo(generalView.snp.centerY)
             make.height.equalTo(imageViewFirst.snp.width)
         }
         
@@ -375,6 +379,7 @@ class ViewController3ImageAddTS: UIViewController {
 
 extension ViewController3ImageAddTS: UITextFieldDelegate {
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+        
         return true
     }
     
@@ -410,6 +415,8 @@ extension ViewController3ImageAddTS: UIImagePickerControllerDelegate, UINavigati
         buttonAdd.isHidden = true
         buttonLike.isEnabled = true
         descriptionLabel.isEnabled = true
+        imageViewFirst.backgroundColor = .clear
+        imageViewFirst.layer.borderWidth = 0
         imageViewFirst.image = array[index]
         picker .dismiss(animated: true)
     }
