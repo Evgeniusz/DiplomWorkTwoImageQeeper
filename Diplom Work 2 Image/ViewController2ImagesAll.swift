@@ -13,6 +13,38 @@ class ViewController2ImagesAll: UIViewController {
     let saver = SaveLoadManager()
     var array = [UIImage(named: "add")]
     var userArray = [String]()
+    var arrayMetaData = [metaData]()
+    var condition = "technicalTask"
+    
+    private let generalView: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let topView: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
+    private let buttonClassicMode: UIButton = {
+        let button = UIButton()
+        button.setTitle("Classic", for: .normal)
+        button.setTitleColor(.lightGray, for: .normal)
+        button.contentVerticalAlignment = .bottom
+        button.contentHorizontalAlignment = .left
+        button.titleLabel?.font = .systemFont(ofSize: 13)
+        return button
+    }()
+    
+    private let buttonGeneralMode: UIButton = {
+        let button = UIButton()
+        button.setTitle("General", for: .normal)
+        button.setTitleColor(.black, for: .normal)
+        button.contentVerticalAlignment = .bottom
+        button.contentHorizontalAlignment = .right
+        button.titleLabel?.font = .systemFont(ofSize: 13)
+        return button
+    }()
     
     lazy var collectionView : UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -33,42 +65,121 @@ class ViewController2ImagesAll: UIViewController {
     }()
     
     let standartOffset: CGFloat = 16
-    let bigStandartOffset: CGFloat = 60
+    let bigStandartOffset: CGFloat = 75
     
     
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         loadDataArray()
+        print(userArray)
+        print(array.description)
         configureView()
         addImageButtonAction()
-        
+        modeClassicAction()
+        modeGeneralAction()
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    
     func loadDataArray(){
-        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
-        userArray = data
-        for i in userArray {
-            guard let someImage = saver.loadImage(name: i) else {return}
-            array.append(someImage)
+        //here two
+//        guard let data = saver.loadArrayImagesNames(for: Keys.array) else {return}
+//        userArray = data
+        //
+        guard let data = saver.loadMetaData() else {return}
+        arrayMetaData = data
+//        for i in userArray {
+//            guard let someImage = saver.loadImage(name: i) else {return}
+//            array.append(someImage)
+//        }
+        for i in arrayMetaData{
+            guard let imageS = saver.loadImage(name: i.image) else {return}
+            array.append(imageS)
         }
+        // check condition load
+        guard let conditionLoad = saver.loadConditionApp(for: Keys.condition) else {return}
+        condition = conditionLoad
     }
     
     private func configureView(){
-        view.addSubview(collectionView)
-        collectionView.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(standartOffset)
-            make.top.equalToSuperview().offset(bigStandartOffset)
-            make.right.bottom.equalToSuperview().inset(standartOffset)
-        }
+        addSubviews()
+        allConstraints()
         collectionView.isUserInteractionEnabled = true
+        checkState()
+    }
+    
+    private func addSubviews(){
+        view.addSubview(generalView)
+        generalView.addSubview(topView)
+        topView.addSubview(buttonGeneralMode)
+        topView.addSubview(buttonClassicMode)
+        view.addSubview(collectionView)
+    }
+    
+    private func allConstraints(){
+        generalView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        topView.snp.makeConstraints { make in
+            make.top.left.right.equalToSuperview()
+            make.height.equalTo(bigStandartOffset)
+        }
+        
+        collectionView.snp.makeConstraints { make in
+            make.left.equalTo(generalView.snp.left).offset(standartOffset)
+            make.top.equalTo(topView.snp.bottom)
+            make.right.bottom.equalTo(generalView).inset(standartOffset)
+        }
+        
+        buttonClassicMode.snp.makeConstraints { make in
+            make.bottom.equalToSuperview()
+            make.left.equalTo(topView.snp.centerX).offset(5)
+            make.width.equalTo(topView.snp.width).dividedBy(4)
+            make.height.equalTo(topView.snp.height).dividedBy(2)
+        }
+        
+        buttonGeneralMode.snp.makeConstraints { make in
+            make.bottom.equalToSuperview()
+            make.right.equalTo(topView.snp.centerX).inset(5)
+            make.width.equalTo(topView.snp.width).dividedBy(4)
+            make.height.equalTo(topView.snp.height).dividedBy(2)
+        }
     }
     
     private func addImageButtonAction(){
-        let action = UIAction{_ in
-            self.imagePickerAction()
-        }
+            let action = UIAction{_ in
+                if self.condition == "classic" {
+                    self.imagePickerAction()
+                } else {
+                    let controller = ViewController3ImageAddTS()
+                    self.navigationController?.pushViewController(controller, animated: true)
+                }
+            }
+       
         buttonAdd.addAction(action, for: .touchUpInside)
+    }
+    
+    private func modeGeneralAction() {
+        let action = UIAction {_ in
+            self.condition = "technicalTask"
+            self.saver.saveConditionApp(self.condition)
+            self.checkState()
+        }
+        buttonGeneralMode.addAction(action, for: .touchUpInside)
+    }
+    
+    private func modeClassicAction(){
+        let action = UIAction {_ in
+            self.condition = "classic"
+            self.saver.saveConditionApp(self.condition)
+            self.checkState()
+        }
+        buttonClassicMode.addAction(action, for: .touchUpInside)
     }
     
     private func imagePicker(_ source: UIImagePickerController.SourceType) {
@@ -96,6 +207,16 @@ class ViewController2ImagesAll: UIViewController {
         action.addAction(cancel)
         
         present(action, animated: true)
+    }
+    
+    func checkState(){
+        if condition == "technicalTask"  {
+            buttonClassicMode.setTitleColor(.lightGray, for: .normal)
+            buttonGeneralMode.setTitleColor(.black, for: .normal)
+        } else {
+            buttonClassicMode.setTitleColor(.black, for: .normal)
+            buttonGeneralMode.setTitleColor(.lightGray, for: .normal)
+        }
     }
 }
 
@@ -135,9 +256,15 @@ extension ViewController2ImagesAll: UICollectionViewDelegate, UICollectionViewDa
     }
     
     func collectionView(_ collectionView: UICollectionView, performPrimaryActionForItemAt indexPath: IndexPath){
-        let controller = ViewController3ImagesLook()
-        controller.index = indexPath.item-1
-        navigationController?.pushViewController(controller, animated: true)
+        if condition == "classic" {
+            let controller = ViewController3ImagesLook()
+            controller.index = indexPath.item-1
+            navigationController?.pushViewController(controller, animated: true)
+        } else {
+            let controller = ViewController4ImagesFavorite()
+            controller.index = indexPath.item-1
+            navigationController?.pushViewController(controller, animated: true)
+        }
     }
 }
 
@@ -145,11 +272,16 @@ extension ViewController2ImagesAll: UIImagePickerControllerDelegate, UINavigatio
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]){
         guard let image = info[UIImagePickerController.InfoKey.originalImage] as? UIImage else {return}
         guard let imageSave = saver.saveImage(image: image) else {return}
-        userArray.append(imageSave)
-        saver.saveArrayImagesNames(array: userArray)
+        //here i think is unnecessary
+//        userArray.append(imageSave)
+//        saver.saveArrayImagesNames(array: userArray)
+        //
         array.append(image)
         collectionView.reloadData()
-        
+        //tryToAddMetaData
+        let newMetaData = metaData(image: imageSave, text: "", like: false)
+        arrayMetaData.append(newMetaData)
+        saver.saveMetaData(arrayMetaData)
         picker .dismiss(animated: true)
     }
     
