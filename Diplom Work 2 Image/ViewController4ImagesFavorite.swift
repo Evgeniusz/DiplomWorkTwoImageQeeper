@@ -74,7 +74,7 @@ class ViewController4ImagesFavorite: UIViewController {
     
     private let buttonBack: UIButton = {
         let button = UIButton()
-        button.setTitle("< Back", for: .normal)
+        button.setTitle("< Back".localized, for: .normal)
         button.setTitleColor(.black, for: .normal)
         button.contentHorizontalAlignment = .left
         button.contentVerticalAlignment = .bottom

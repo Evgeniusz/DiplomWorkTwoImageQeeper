@@ -7,6 +7,7 @@
 
 import UIKit
 import SnapKit
+import AudioToolbox
 
 class ViewController: UIViewController {
     
@@ -19,9 +20,10 @@ class ViewController: UIViewController {
     var switcher = 0    // 0 - first start, 1 - second
     var counterAnimation = 0
     
+    
     private let labelWelcom: UILabel = {
         let label = UILabel()
-        label.text = "Welcome, Create Password"
+        label.text = "Welcome, Create Password".localized
         label.textColor = .white
         label.font = .systemFont(ofSize: 20)
         return label
@@ -400,52 +402,64 @@ class ViewController: UIViewController {
     func action(sender: UIButton){
         switch sender {
         case buttonOne:
+            AudioServicesPlaySystemSound(1104)
             pass += "1"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonTwo:
+            AudioServicesPlaySystemSound(1104)
             pass += "2"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonThree:
+            AudioServicesPlaySystemSound(1104)
             pass += "3"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonFour:
+            AudioServicesPlaySystemSound(1104)
             pass += "4"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonFive:
+            AudioServicesPlaySystemSound(1104)
             pass += "5"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonSix:
+            AudioServicesPlaySystemSound(1104)
             pass += "6"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonSeven:
+            AudioServicesPlaySystemSound(1104)
             pass += "7"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonEight:
+            AudioServicesPlaySystemSound(1104)
             pass += "8"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonNine:
+            AudioServicesPlaySystemSound(1104)
             pass += "9"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonZero:
+            AudioServicesPlaySystemSound(1104)
             pass += "0"
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonDelete:
+            AudioServicesPlaySystemSound(1104)
             if pass.count != 0 {
                 pass.removeLast()
             }
             labelTextForPasswordBuild()
             checkPass(string: pass)
         case buttonEnter:
+            AudioServicesPlaySystemSound(1104)
             saveData()
             enterNextPage()
         default: return
@@ -570,7 +584,7 @@ class ViewController: UIViewController {
                 dotEmptyFour.image = .dotFull
                 buttonEnter.isEnabled = true
                 loopForButtons()
-                labelWelcom.text = "Password ready, push Enter"
+                labelWelcom.text = "Password ready, push Enter".localized
             } else {
                 return
             }
@@ -609,7 +623,7 @@ class ViewController: UIViewController {
             for i in buttons {
                 i.isEnabled = true
             }
-            labelWelcom.text = "Welcome, Create Password"
+            labelWelcom.text = "Welcome, Create Password".localized
         }
     }
     
@@ -620,7 +634,7 @@ class ViewController: UIViewController {
     private func loadData(){
         guard let password = saver.load(for: Keys.password) else {return}
         if password.count == 4 {
-            labelWelcom.text = "Enter Password"
+            labelWelcom.text = "Enter Password".localized
             labelMadePassword.isHidden = true
             buttonEnter.isHidden = true
             buttonDelete.isHidden = true
@@ -635,7 +649,7 @@ class ViewController: UIViewController {
             enterNextPage()
         } else {
             pass.removeAll()
-            labelWelcom.text = "Invalid Password"
+            labelWelcom.text = "Invalid Password".localized
             invalidPaswwordAnimation()
             //addImages()
         }

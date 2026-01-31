@@ -24,6 +24,7 @@ class ViewController3ImagesLook: UIViewController {
     var tapRecognizer = UITapGestureRecognizer()
     var keyBoardHeight: CGFloat = 0
     
+    
     private let generalView: UIView = {
         let view = UIView()
         return view
@@ -59,9 +60,14 @@ class ViewController3ImagesLook: UIViewController {
         return view
     }()
     
+    private let viewForCustomImageCollection: UIView = {
+        let view = UIView()
+        return view
+    }()
+    
     private let descriptionLabel: UITextField = {
         let field = UITextField()
-        field.placeholder = "add description"
+        field.placeholder = "add description".localized
         field.textAlignment = .center
         field.borderStyle = .line
         return field
@@ -75,7 +81,7 @@ class ViewController3ImagesLook: UIViewController {
     
     private let buttonBack: UIButton = {
         let button = UIButton()
-        button.setTitle("< Back", for: .normal)
+        button.setTitle("< Back".localized, for: .normal)
         button.setTitleColor(.black, for: .normal)
         button.contentHorizontalAlignment = .left
         button.contentVerticalAlignment = .bottom
@@ -110,6 +116,7 @@ class ViewController3ImagesLook: UIViewController {
         descriptionLabel.delegate = self
         tapRecognizerFunc()
         tryToWorkWithNotifications()
+
     }
     
     func allViewsAdded() {
@@ -121,6 +128,7 @@ class ViewController3ImagesLook: UIViewController {
         generalView.addSubview(viewForBigFoto)
         view.addSubview(imageViewFirst)
         generalView.addSubview(viewForLabelDescription)
+        viewForLabelDescription.addSubview(viewForCustomImageCollection)
         viewForLabelDescription.addSubview(descriptionLabel)
         view.isUserInteractionEnabled = true
         generalView.isUserInteractionEnabled = true
@@ -128,6 +136,7 @@ class ViewController3ImagesLook: UIViewController {
         imageViewFirst.isUserInteractionEnabled = true
         view.addSubview(buttonBack)
         view.addSubview(buttonLike)
+        
     }
     
     func allConstraintsAdded(){
@@ -182,6 +191,12 @@ class ViewController3ImagesLook: UIViewController {
             make.height.equalTo(buttonBack.snp.height)
             make.width.equalTo(buttonBack.snp.height)
         }
+        
+        viewForCustomImageCollection.snp.makeConstraints { make in
+            make.bottom.left.right.equalToSuperview()
+            make.height.equalTo(viewForLabelDescription.snp.height).dividedBy(1.5)
+        }
+        
     }
     
     func moveScreenWhenWriting(){
@@ -448,3 +463,5 @@ extension ViewController3ImagesLook: UITextFieldDelegate {
         return true
     }
 }
+
+
