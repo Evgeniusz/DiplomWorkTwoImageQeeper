@@ -1,0 +1,21 @@
+/* 
+  Localizable.strings
+  Diplom Work 2 Image
+
+  Created by Apple on 31.01.26.
+  
+*/
+
+"Welcome, Create Password" = "Welcome, Create Password";
+"Password ready, push Enter" = "Password ready, push Enter";
+"Enter Password" = "Enter Password";
+"Invalid Password" = "Invalid Password";
+"add description" = "add description";
+"< Back" = "< Back";
+"ADD IMAGE" = "ADD IMAGE";
+"Choose Photo" = "Choose Photo";
+"Camera" = "Camera";
+"Library" = "Library";
+"Cancel" = "Cancel";
+"Classic" = "Classic";
+"General" = "General";

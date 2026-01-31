@@ -28,7 +28,7 @@ class ViewController2ImagesAll: UIViewController {
     
     private let buttonClassicMode: UIButton = {
         let button = UIButton()
-        button.setTitle("Classic", for: .normal)
+        button.setTitle("Classic".localized, for: .normal)
         button.setTitleColor(.lightGray, for: .normal)
         button.contentVerticalAlignment = .bottom
         button.contentHorizontalAlignment = .left
@@ -38,7 +38,7 @@ class ViewController2ImagesAll: UIViewController {
     
     private let buttonGeneralMode: UIButton = {
         let button = UIButton()
-        button.setTitle("General", for: .normal)
+        button.setTitle("General".localized, for: .normal)
         button.setTitleColor(.black, for: .normal)
         button.contentVerticalAlignment = .bottom
         button.contentHorizontalAlignment = .right
@@ -59,7 +59,7 @@ class ViewController2ImagesAll: UIViewController {
         let button = UIButton(type: .system)
         button.tintColor = .white
 //        button.setImage(.plus, for: .normal)
-        button.setTitle("ADD IMAGE", for: .normal)
+        button.setTitle("ADD IMAGE".localized, for: .normal)
         button.setTitleColor(.white, for: .normal)
         return button
     }()
@@ -72,8 +72,6 @@ class ViewController2ImagesAll: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         loadDataArray()
-        print(userArray)
-        print(array.description)
         configureView()
         addImageButtonAction()
         modeClassicAction()
@@ -190,17 +188,17 @@ class ViewController2ImagesAll: UIViewController {
     }
     
     private func imagePickerAction(){
-        let action = UIAlertController(title: "Choose Photo", message: nil, preferredStyle: .actionSheet)
+        let action = UIAlertController(title: "Choose Photo".localized, message: nil, preferredStyle: .actionSheet)
         
-        let camera = UIAlertAction(title: "Camera", style: .default) {[weak self] _ in
+        let camera = UIAlertAction(title: "Camera".localized, style: .default) {[weak self] _ in
             self?.imagePicker(.camera)
         }
         
-        let memory = UIAlertAction(title: "Library", style: .default) {[weak self] _ in
+        let memory = UIAlertAction(title: "Library".localized, style: .default) {[weak self] _ in
             self?.imagePicker(.savedPhotosAlbum)
         }
         
-        let cancel = UIAlertAction(title: "Cancel", style: .cancel)
+        let cancel = UIAlertAction(title: "Cancel".localized, style: .cancel)
         
         action.addAction(camera)
         action.addAction(memory)
